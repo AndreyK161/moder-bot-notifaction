@@ -1,0 +1,6 @@
+*
+!bot.py
+!moder_notification/
+!moder_notification/**
+**/__pycache__/
+**/.env*
