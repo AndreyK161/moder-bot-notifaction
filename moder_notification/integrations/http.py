@@ -11,10 +11,10 @@ class ApiError(Exception):
         self.retry_after = retry_after
 
 
-def request_json(url, *, form=None):
+def request_json(url, *, form=None, headers=None):
     data = urlencode(form).encode() if form is not None else None
     try:
-        with urlopen(Request(url, data=data), timeout=35) as response:
+        with urlopen(Request(url, data=data, headers=headers or {}), timeout=35) as response:
             return json.load(response)
     except HTTPError as error:
         with error:

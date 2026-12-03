@@ -10,3 +10,7 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - youtube_data:/app/data
+
+volumes:
+  youtube_data:

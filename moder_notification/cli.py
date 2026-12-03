@@ -6,6 +6,7 @@ from .config import load_config
 from .integrations.http import ApiError
 from .integrations.telegram import TelegramBot
 from .service import run_notifications
+from .youtube_service import start_youtube
 
 LOG = logging.getLogger(__name__)
 
@@ -31,6 +32,8 @@ def main() -> int:
                 print("Чаты не найдены. Отправьте /start в личном чате или /id@имя_бота в группе.")
         else:
             telegram.get_identity()
+            if settings.youtube_key:
+                start_youtube(settings, telegram)
             run_notifications(settings.groups, telegram, settings.chat_ids)
     except ApiError as error:
         LOG.error("Проверьте подключение к Telegram (%s)", error)

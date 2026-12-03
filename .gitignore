@@ -3,3 +3,4 @@
 !.env.example
 config.json
 __pycache__/
+data/

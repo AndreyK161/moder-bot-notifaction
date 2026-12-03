@@ -14,6 +14,8 @@ class Settings:
     telegram_token: str = field(repr=False)
     chat_ids: tuple[int, ...] = ()
     groups: tuple[VkGroup, ...] = ()
+    youtube_key: str = field(default="", repr=False)
+    youtube_channels: tuple[str, ...] = ()
 
 
 def load_config(path: Path, *, chat_ids_only: bool) -> Settings:
@@ -57,8 +59,17 @@ def load_config(path: Path, *, chat_ids_only: bool) -> Settings:
         groups.append(VkGroup(id=group_id, name=name, token=vk_token))
     if not groups:
         raise ValueError
+    youtube_key = config.get("YOUTUBE_API_KEY", "")
+    youtube_channels = ()
+    if youtube_key:
+        handles = config.get("YOUTUBE_CHANNELS", "@stanislavsviridenko,@pravburo")
+        youtube_channels = tuple(dict.fromkeys(handle.strip() for handle in handles.split(",")))
+        if any(not handle.startswith("@") or len(handle) < 2 for handle in youtube_channels):
+            raise ValueError
     return Settings(
         telegram_token=token,
         chat_ids=tuple(dict.fromkeys(chats)),
         groups=tuple(groups),
+        youtube_key=youtube_key,
+        youtube_channels=youtube_channels,
     )
