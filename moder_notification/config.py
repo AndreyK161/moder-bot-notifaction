@@ -7,6 +7,7 @@ class VkGroup:
     id: int
     name: str
     token: str = field(repr=False)
+    read_token: str = field(default="", repr=False)
 
 
 @dataclass(frozen=True)
@@ -56,7 +57,10 @@ def load_config(path: Path, *, chat_ids_only: bool) -> Settings:
         if not vk_token or len(name) > 100:
             raise ValueError
         group_ids.add(group_id)
-        groups.append(VkGroup(id=group_id, name=name, token=vk_token))
+        groups.append(VkGroup(
+            id=group_id, name=name, token=vk_token,
+            read_token=config.get("VK_READ_TOKEN", ""),
+        ))
     if not groups:
         raise ValueError
     youtube_key = config.get("YOUTUBE_API_KEY", "")

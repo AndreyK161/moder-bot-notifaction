@@ -6,6 +6,7 @@ from urllib.parse import urlencode, urlsplit
 from ..config import VkGroup
 from ..notifications import WallComment
 from .http import ApiError, request_json
+from .vk_links import VkLinks
 
 API_URL = "https://api.vk.com/method"
 API_VERSION = "5.199"
@@ -15,6 +16,7 @@ LOG = logging.getLogger(__name__)
 class VkLongPoll:
     def __init__(self, group: VkGroup):
         self.group = group
+        self._links = VkLinks(group.read_token)
 
     def comments(self) -> Iterator[WallComment]:
         server = None
@@ -93,6 +95,7 @@ class VkLongPoll:
                 owner = int(comment.get("owner_id", -self.group.id))
                 post = int(comment["post_id"])
                 url = f"https://vk.com/wall{owner}_{post}?{urlencode(params)}"
+                url = self._links.comment_url(owner, post, url)
                 body = comment.get("text", "").strip()
             except (AttributeError, KeyError, TypeError, ValueError):
                 LOG.warning("Некорректное событие от VK, сообщество %s", self.group.id)
