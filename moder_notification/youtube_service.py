@@ -61,12 +61,13 @@ def watch_channel(handle: str, settings: Settings):
         state.close()
 
 
-def deliver_youtube(telegram: TelegramBot):
+def deliver_youtube(telegram: TelegramBot, chat_ids: tuple[int, ...]):
     state = YouTubeState(STATE_PATH)
     try:
         while True:
             try:
-                for delivery_id, chat_id, message in state.pending():
+                available_chats = tuple(chat for chat in chat_ids if telegram.can_send(chat))
+                for delivery_id, chat_id, message in state.pending(available_chats):
                     if telegram.send_message(chat_id, message):
                         state.mark_sent(delivery_id)
             except (ApiError, sqlite3.Error) as error:
@@ -84,7 +85,8 @@ def start_youtube(settings: Settings, telegram: TelegramBot):
     finally:
         state.close()
     threading.Thread(
-        target=deliver_youtube, args=(telegram,), name="youtube-delivery", daemon=True,
+        target=deliver_youtube, args=(telegram, settings.chat_ids),
+        name="youtube-delivery", daemon=True,
     ).start()
     for handle in settings.youtube_channels:
         threading.Thread(

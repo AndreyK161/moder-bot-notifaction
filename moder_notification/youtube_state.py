@@ -47,9 +47,14 @@ class YouTubeState:
                 "(channel, comment, chat, part, message) VALUES (?, ?, ?, ?, ?)", rows,
             )
 
-    def pending(self):
+    def pending(self, chat_ids: tuple[int, ...]):
+        if not chat_ids:
+            return []
+        placeholders = ",".join("?" for _ in chat_ids)
         return self._db.execute(
-            "SELECT rowid, chat, message FROM deliveries WHERE sent = 0 ORDER BY rowid LIMIT 100",
+            "SELECT rowid, chat, message FROM deliveries "
+            f"WHERE sent = 0 AND chat IN ({placeholders}) ORDER BY rowid LIMIT 100",
+            chat_ids,
         ).fetchall()
 
     def mark_sent(self, delivery_id: int):
